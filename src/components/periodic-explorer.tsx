@@ -11,7 +11,7 @@ import type { ElementRecord } from "@/lib/types";
 import type { LearningDepth, TrendKey } from "@/lib/chemistry";
 import {
   formatNumber, gridPosition, outerShellElectrons, phaseAtTemperature,
-  trendExplanation, trendValue
+  trendExplanation, trendValue, configuredSubshells
 } from "@/lib/chemistry";
 import { AtomVisualizer } from "@/components/atom-visualizer";
 
@@ -73,6 +73,7 @@ function ElementCard({
 }
 
 function ComparePanel({ elements, onRemove }: { elements: ElementRecord[]; onRemove: (symbol: string) => void }) {
+  const [showModels, setShowModels] = useState(false);
   if (!elements.length) return null;
   const rows: { label: string; value: (element: ElementRecord) => string }[] = [
     { label: "Atomic mass", value: element => formatNumber(element.atomicWeight, 4) + " u" },
@@ -81,6 +82,7 @@ function ComparePanel({ elements, onRemove }: { elements: ElementRecord[]; onRem
     { label: "1st ionization energy", value: element => element.firstIonizationEnergyKJPerMol === null ? "—" : formatNumber(element.firstIonizationEnergyKJPerMol, 1) + " kJ/mol" },
     { label: "Electron shells", value: element => element.shellConfiguration.join(" · ") || "—" },
     { label: "Family", value: element => element.category },
+    { label: "Occupied subshells", value: element => configuredSubshells(element).slice(-3).map(subshell => subshell.label).join(" · ") || "Not reported" },
     { label: "Reported oxidation states", value: element => element.oxidationStates.length ? element.oxidationStates.map(state => state > 0 ? "+" + state : String(state)).join(", ") : "Not reported" }
   ];
   return (
@@ -90,6 +92,8 @@ function ComparePanel({ elements, onRemove }: { elements: ElementRecord[]; onRem
         <span className="compare-count">{elements.length}/3 selected</span>
       </div>
       {elements.length < 2 && <p className="compare-hint">Select one more element to compare the properties that make each atom different.</p>}
+      <button className="compare-model-toggle" type="button" onClick={() => setShowModels(value => !value)}>{showModels ? "Hide" : "Explore"} side-by-side atomic models</button>
+      {showModels && <div className="compare-models">{elements.map(element => <div className="compare-model-card" key={element.symbol}><h4>{element.name} · {element.symbol}</h4><AtomVisualizer element={element} /></div>)}</div>}
       <div className="compare-table-scroll">
         <table className="compare-table">
           <thead><tr><th>Property</th>{elements.map(element => <th key={element.symbol}>

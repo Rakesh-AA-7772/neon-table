@@ -13,7 +13,7 @@ export function phaseAtTemperature(element: ElementRecord, kelvin: number): stri
     if (kelvin < boiling) return "Liquid";
     return "Gas";
   }
-  if (melting === null && boiling !== null) return kelvin < boiling ? "Liquid" : "Gas";
+  if (melting === null && boiling !== null) return kelvin < boiling ? "Unknown" : "Gas";
   if (melting !== null && boiling === null) return kelvin < melting ? "Solid" : "Unknown";
   return "Unknown";
 }
@@ -67,7 +67,9 @@ export function configuredSubshells(element: ElementRecord): Subshell[] {
 export function outerOrbital(element: ElementRecord): Subshell | null {
   const shells = configuredSubshells(element);
   if (!shells.length) return null;
-  return shells.reduce((outer, current) => current.principal > outer.principal ? current : outer);
+  const blockOrbitals = shells.filter(shell => shell.type === element.block);
+  const candidates = blockOrbitals.length ? blockOrbitals : shells;
+  return candidates.reduce((outer, current) => current.principal > outer.principal ? current : outer);
 }
 
 export function outerShellElectrons(element: ElementRecord): number | null {

@@ -236,3 +236,9 @@ select option { color:#182b37; background:#fff; }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
 }
+
+.compare-model-toggle { display:flex; align-items:center; gap:7px; margin-top:14px; border:1px solid var(--line); background:var(--bg-soft); color:var(--accent); border-radius:7px; padding:8px 11px; font-size:10px; }
+.compare-models { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px; margin-top:12px; }
+.compare-model-card { min-width:0; border:1px solid var(--line); border-radius:9px; padding:9px; background:var(--bg-soft); }
+.compare-model-card h4 { margin:0; padding:3px 3px 7px; color:var(--ink); font-size:11px; }
+@media(max-width:680px) { .compare-models { grid-template-columns:1fr; } }

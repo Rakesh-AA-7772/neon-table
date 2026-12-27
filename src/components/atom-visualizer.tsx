@@ -36,7 +36,7 @@ function BohrModel({ element, charge, speed, selectedShell, onShell }: {
       <div className="bohr-canvas">
         {shells.map((count, index) => {
           const shell = index + 1;
-          const radius = 42 + shell * 20;
+          const radius = 31 + shell * 18;
           return (
             <button key={shell} type="button" className={"shell-ring" + (selectedShell === shell ? " is-focused" : "")}
               aria-label={"Select " + ["K", "L", "M", "N", "O", "P", "Q"][index] + " shell"}
