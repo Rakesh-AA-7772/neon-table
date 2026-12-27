@@ -62,10 +62,10 @@ function BohrModel({ element, charge, speed, selectedShell, onShell }: {
   );
 }
 
-function createOrbitalGeometry(element: ElementRecord, orbitalType: string): THREE.BufferGeometry {
+function createOrbitalGeometry(atomicNumber: number, orbitalType: string): THREE.BufferGeometry {
   const positions: number[] = [];
   const colors: number[] = [];
-  let seed = element.atomicNumber * 7919 + orbitalType.charCodeAt(0) * 131;
+  let seed = atomicNumber * 7919 + orbitalType.charCodeAt(0) * 131;
   const random = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
   for (let attempt = 0; attempt < 180000 && positions.length < 42000; attempt++) {
     const x = (random() * 2 - 1) * 1.55;
@@ -90,7 +90,7 @@ function createOrbitalGeometry(element: ElementRecord, orbitalType: string): THR
 }
 
 function OrbitalCloud({ element, orbitalType }: { element: ElementRecord; orbitalType: string }) {
-  const geometry = useMemo(() => createOrbitalGeometry(element, orbitalType), [element.atomicNumber, orbitalType]);
+  const geometry = useMemo(() => createOrbitalGeometry(element.atomicNumber, orbitalType), [element.atomicNumber, orbitalType]);
   return <points geometry={geometry}><pointsMaterial size={0.025} sizeAttenuation transparent opacity={0.72} vertexColors depthWrite={false} /></points>;
 }
 
