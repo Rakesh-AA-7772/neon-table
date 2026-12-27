@@ -54,14 +54,41 @@ export interface Subshell {
   electrons: number;
 }
 
+const nobleGasCores: Record<string, string> = {
+  He: "1s2",
+  Ne: "1s2 2s2 2p6",
+  Ar: "1s2 2s2 2p6 3s2 3p6",
+  Kr: "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6",
+  Xe: "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6",
+  Rn: "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6"
+};
+
+const aufbauOrder = [
+  "1s", "2s", "2p", "3s", "3p", "4s", "3d", "4p", "5s",
+  "4d", "5p", "6s", "4f", "5d", "6p", "7s", "5f", "6d", "7p"
+];
+
 export function configuredSubshells(element: ElementRecord): Subshell[] {
-  if (!element.electronConfiguration) return [];
-  return Array.from(element.electronConfiguration.matchAll(/(\d)([spdf])(\d+)/g)).map(match => ({
-    label: match[1] + match[2],
-    principal: Number(match[1]),
-    type: match[2] as Subshell["type"],
-    electrons: Number(match[3])
-  }));
+  const configuration = element.electronConfiguration;
+  if (!configuration) return [];
+
+  const coreMatch = configuration.match(/^\[(He|Ne|Ar|Kr|Xe|Rn)\]\s*(.*)$/);
+  const expanded = coreMatch
+    ? nobleGasCores[coreMatch[1]] + (coreMatch[2] ? " " + coreMatch[2] : "")
+    : configuration;
+  const order = new Map(aufbauOrder.map((label, index) => [label, index]));
+
+  return Array.from(expanded.matchAll(/(\d)([spdf])(\d+)/g))
+    .map(match => ({
+      label: match[1] + match[2],
+      principal: Number(match[1]),
+      type: match[2] as Subshell["type"],
+      electrons: Number(match[3])
+    }))
+    .sort((left, right) =>
+      (order.get(left.label) ?? Number.MAX_SAFE_INTEGER) -
+      (order.get(right.label) ?? Number.MAX_SAFE_INTEGER)
+    );
 }
 
 export function outerOrbital(element: ElementRecord): Subshell | null {
